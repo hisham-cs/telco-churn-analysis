@@ -110,6 +110,7 @@ Calculated columns were built with DAX inside the Power BI model rather than in 
 ```
 .
 ├── churn_model.ipynb      # data cleaning, preprocessing, model training, and evaluation
+├── Churn BI.pbix          # Power BI dashboard, three pages
 ├── telco.csv              # raw IBM Telco Customer Churn dataset (7,043 rows, 31 columns)
 ├── churn_model.pkl        # fitted pipeline, saved with joblib for reuse without retraining
 ├── requirements.txt       # Python dependencies
@@ -136,7 +137,7 @@ pip install -r requirements.txt
 jupyter notebook churn_model.ipynb
 ```
 
-The dashboard requires Power BI Desktop and the source `.pbix` file, which is not included here — the `images/` screenshots are the only artifact of it in this repository.
+The dashboard opens in Power BI Desktop — `Churn BI.pbix` is included in this repository.
 
 ## ⚠️ Limitations
 
