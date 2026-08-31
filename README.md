@@ -18,7 +18,7 @@
 
 </div>
 
-End-to-end churn analysis on IBM's Telco Customer Churn dataset (7,043 customers, one row per customer, a point-in-time snapshot with no time dimension). Data was merged and cleaned in Excel and Power Query, explored in a three-page Power BI dashboard, and modeled in Python with a logistic regression classifier. The dashboard traces the 26.5% churn rate to contract type, fiber internet, electronic check payment, low tenure, and missing tech support, and shows that customers' stated reasons for leaving carry almost no independent information. The model (0.849 AUC-ROC, 78% recall on churners) confirms those same drivers from the coefficients alone and surfaces one the manual analysis missed: customers with dependents churn at less than a fifth the rate of those without. Leakage was tested rather than assumed — CLTV was trained with and without and dropped on the evidence, not a guess — and the dashboard and the model arrived at the same drivers by independent routes.
+End-to-end churn analysis on IBM's Telco Customer Churn dataset (7,043 customers, one row per customer, a point-in-time snapshot with no time dimension). Data was merged and cleaned in Excel and Power Query, explored in a three-page Power BI dashboard, and modeled in Python with a logistic regression classifier. The dashboard traces the 26.5% churn rate to contract type, fiber internet, electronic check payment, low tenure, and missing tech support, and shows where the resulting lost value concentrates and which segments to act on first. The model (0.849 AUC-ROC, 78% recall on churners) confirms those same drivers from the coefficients alone and surfaces one the manual analysis missed: customers with dependents churn at less than a fifth the rate of those without. Leakage was tested rather than assumed — CLTV was trained with and without and dropped on the evidence, not a guess — and the dashboard and the model arrived at the same drivers by independent routes.
 
 <a id="findings"></a>
 
@@ -32,7 +32,7 @@ End-to-end churn analysis on IBM's Telco Customer Churn dataset (7,043 customers
 | Risk is front-loaded | 47.4% in months 0–12, falling to 6.6% at 60+ months |
 | Tech support is the widest single gap measured | 41.6% without vs 15.2% with |
 | Services help, but not in a straight line | 7.0% at seven services vs 20.9% at one; rises to 33.8% at three before falling |
-| Stated churn reasons don't predict anything about the customer | LTV varies under 3%; tenure varies under 4 months across reasons; 88.9% of lost value is addressable |
+| Most of the addressable loss sits in two segments | Month-to-month fiber ($4.73M) and electronic check payers ($4.42M) carry the most lost value; 88.9% of lost value is addressable |
 
 Fiber and electronic check hold up inside every contract tier, so neither effect is just a side effect of contract mix. And services only pay off at the high end of the range — churn rising to 33.8% at three services before falling back means "add more services" isn't a simple, on-its-own retention lever.
 
@@ -46,7 +46,7 @@ Three-page Power BI dashboard built on the cleaned dataset, with cross-filtering
 |---|---|---|
 | 1 — Overview | How big is the problem, and where does it concentrate? | 26.5% churn, concentrated in month-to-month, fiber, and early tenure |
 | 2 — What drives churn | Which of these drivers hold up once you control for the others? | Fiber and electronic check are real effects, not confounds |
-| 3 — Why they left | Can we trust the reasons customers give us? | Stated reasons don't predict value or tenure |
+| 3 — Where to act first | Which segments carry the most addressable loss? | Month-to-month fiber and electronic check payers carry the most; 88.9% of lost value is addressable |
 
 ### Page 1 — Overview
 
@@ -60,11 +60,11 @@ Headline numbers and the first cut of drivers: churn rate, customers and value l
 
 Cross-tabs contract against internet service and against payment method to check whether the page-1 effects are real or just confounded with each other, plus a look at whether bundling services or having tech support changes the picture. It answers "which of these drivers hold up once you control for the others" — fiber and electronic check both hold up, tech support has the widest single gap on the page, and the services-bundling relationship turns out to be non-linear — churn rises to 33.8% at three services before falling to 7.0% at seven, so services help at the top end but "add more services" isn't a straight-line lever.
 
-### Page 3 — Why they left
+### Page 3 — Where to act first
 
-![Why they left](images/page3_reasons.png)
+![Where to act first](images/page3_reasons.png)
 
-Tests the stated churn reason field against actual customer behavior — lifetime value, tenure, monthly charges — to see whether the reason a customer gives says anything measurable about them. It answers "can we trust the reasons customers give us," and the answer is no: value and tenure barely move across reason groups. What the page does establish is how much of the lost value is addressable (88.9%) versus genuinely outside the business's control.
+Breaks the lost value down by contract term and internet service, by payment method, and checks whether the churn score actually separates churners from non-churners across risk buckets. It answers "which segments carry the most addressable loss," and points to month-to-month fiber customers and electronic check payers as the two biggest blocks — of which 88.9% is classified as addressable. The page closes with three concrete actions: move month-to-month fiber customers onto term contracts, bundle tech support into fiber plans, and target electronic check users first.
 
 <a id="model"></a>
 
@@ -103,7 +103,7 @@ The customer, service, and status data were merged in Power Query into a single 
 
 Geographic columns (Country, State, City, Zip, Latitude, Longitude) were dropped as well — every customer in the dataset is in California, and a bubble map of the churned customers showed no spatial pattern worth keeping. CLTV was tested both in and out of the model; the AUC difference was 0.0001, so it was dropped as it added complexity without adding signal.
 
-Calculated columns were built with DAX inside the Power BI model rather than in Power Query: a **tenure bucket** (0–12, 13–24, 25–36, 37–48, 49–60, 60+ months) used across all three pages, a **services count** per customer used to test the bundling effect on page 2, an **addressable / not addressable** flag on churn reason plus a lost-value rollup used on page 3, and **Reason Short** — a `SWITCH` that maps the twenty raw churn reason strings down to short labels (`"Competitor offered higher download speeds"` becomes `"Download speeds"`), without which the reason labels were too long to read inside the page 3 visuals.
+Calculated columns were built with DAX inside the Power BI model rather than in Power Query: a **tenure bucket** (0–12, 13–24, 25–36, 37–48, 49–60, 60+ months) used across all three pages, a **services count** per customer used to test the bundling effect on page 2, an **addressable / not addressable** flag on churn reason plus a lost-value rollup used on page 3, and **Reason Short** — a `SWITCH` that maps the twenty raw churn reason strings down to short labels (`"Competitor offered higher download speeds"` becomes `"Download speeds"`), used to keep churn-reason labels readable in the dashboard.
 
 ## 📁 Repository structure
 
